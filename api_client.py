@@ -1,183 +1,142 @@
 # -*- coding: utf-8 -*-
 """
-CHQ Agnes Studio IDE - Pollinations API 客户端模块
-封装 Pollinations.ai 所有调用，支持图片上传代理
-Copyright © 2026 Richard Chen Chenhongqiang. All Rights Reserved.
+CHQ Agnes Studio IDE - Agnes AI API 客户端模块
+封装 Agnes API 调用（images/generations, chat/completions, models）
+支持 3 次重试、图片下载、User-Agent 设置
+Copyright (c) 2026 Richard Chen Chenhongqiang. All Rights Reserved.
 """
 
 import os
-import base64
-import urllib.parse
-import tempfile
+import time
 import requests
 from pathlib import Path
 
-from config import POLLINATIONS_IMAGE_API, POLLINATIONS_TIMEOUT
+from config import API_BASE, DEFAULT_API_KEY, IMAGE_MODEL, CHAT_MODEL, OUTPUT_DIR
 
 
-class PollinationsClient:
-    """Pollinations.ai API 客户端"""
+class AgnesClient:
+    """Agnes AI API 客户端"""
 
-    def __init__(self):
-        self.timeout = POLLINATIONS_TIMEOUT
+    def __init__(self, api_key: str = None):
+        self.api_key = api_key or DEFAULT_API_KEY
+        self.base_url = API_BASE.rstrip("/")
         self.max_retries = 3
+        self.timeout = 120
+        self.headers = {
+            "Authorization": f"Bearer {self.api_key}",
+            "Content-Type": "application/json",
+            "User-Agent": "CHQ-Agnes-Studio-IDE/1.2.0 (Windows; DesktopApp)",
+        }
 
-    def _build_url(self, prompt: str, width: int, height: int, seed: int, **extra) -> str:
-        """构建 Pollinations API URL"""
-        encoded_prompt = urllib.parse.quote(prompt)
-        url = (
-            f"{POLLINATIONS_IMAGE_API}{encoded_prompt}"
-            f"?width={width}&height={height}&seed={seed}&nologo=true"
-        )
-        for key, value in extra.items():
-            if value is not None:
-                url += f"&{key}={urllib.parse.quote(str(value))}"
-        return url
-
-    def text_to_image(self, prompt: str, width: int = 1024, height: int = 1024, seed: int = 42) -> bytes:
-        """文生图 - 返回图片二进制数据"""
-        url = self._build_url(prompt, width, height, seed)
+    def _request(self, method: str, endpoint: str, **kwargs) -> dict:
+        """带重试机制的 HTTP 请求"""
+        url = f"{self.base_url}/{endpoint.lstrip('/')}"
         last_error = None
+
         for attempt in range(1, self.max_retries + 1):
             try:
-                response = requests.get(url, timeout=self.timeout)
-                response.raise_for_status()
-                return response.content
-            except Exception as e:
-                last_error = e
-                if attempt < self.max_retries:
-                    import time
-                    time.sleep(2)
-        raise Exception(f"文生图请求失败（已重试{self.max_retries}次）: {last_error}")
-
-    def text_to_gif(self, prompt: str, width: int = 512, height: int = 512, seed: int = 42) -> bytes:
-        """文生 GIF - 返回 GIF 二进制数据"""
-        url = self._build_url(prompt, width, height, seed, format="gif")
-        last_error = None
-        for attempt in range(1, self.max_retries + 1):
-            try:
-                response = requests.get(url, timeout=self.timeout)
-                response.raise_for_status()
-                return response.content
-            except Exception as e:
-                last_error = e
-                if attempt < self.max_retries:
-                    import time
-                    time.sleep(2)
-        raise Exception(f"文生GIF请求失败（已重试{self.max_retries}次）: {last_error}")
-
-    def upload_image_to_0x0st(self, image_path: str) -> str:
-        """
-        上传图片到 0x0.st 获取临时公开 URL
-        0x0.st 是一个匿名文件托管服务，无需 API Key
-        """
-        try:
-            with open(image_path, "rb") as f:
-                response = requests.post(
-                    "https://0x0.st",
-                    files={"file": f},
-                    timeout=60,
+                response = requests.request(
+                    method,
+                    url,
+                    headers=self.headers,
+                    timeout=self.timeout,
+                    **kwargs
                 )
-            response.raise_for_status()
-            url = response.text.strip()
-            if url.startswith("http"):
-                return url
-            raise Exception(f"上传返回无效 URL: {url[:200]}")
-        except requests.exceptions.ConnectionError:
-            raise Exception("无法连接到 0x0.st 上传服务，请检查网络")
-        except Exception as e:
-            raise Exception(f"图片上传失败: {e}")
-
-    def image_to_image(
-        self,
-        image_path: str,
-        prompt: str = "",
-        width: int = 1024,
-        height: int = 1024,
-        seed: int = 42,
-    ) -> bytes:
-        """图生图 - 上传参考图到临时托管，再调用 Pollinations"""
-        # 1. 上传图片获取公开 URL
-        public_url = self.upload_image_to_0x0st(image_path)
-
-        # 2. 调用 Pollinations 图生图
-        use_prompt = prompt if prompt.strip() else "enhance quality, detailed, high resolution"
-        url = self._build_url(use_prompt, width, height, seed, image=public_url)
-
-        last_error = None
-        for attempt in range(1, self.max_retries + 1):
-            try:
-                response = requests.get(url, timeout=self.timeout)
                 response.raise_for_status()
-                return response.content
+                return response.json()
             except Exception as e:
                 last_error = e
                 if attempt < self.max_retries:
-                    import time
-                    time.sleep(2)
-        raise Exception(f"图生图请求失败（已重试{self.max_retries}次）: {last_error}")
+                    time.sleep(2 ** attempt)  # 指数退避
+                else:
+                    break
 
-    def image_to_gif(
-        self,
-        image_path: str,
-        prompt: str = "",
-        width: int = 512,
-        height: int = 512,
-        seed: int = 42,
-    ) -> bytes:
-        """图生 GIF - 上传参考图到临时托管，再调用 Pollinations"""
-        public_url = self.upload_image_to_0x0st(image_path)
-        use_prompt = prompt if prompt.strip() else "animated, motion, looping"
-        url = self._build_url(use_prompt, width, height, seed, format="gif", image=public_url)
+        raise Exception(f"请求失败（已重试{self.max_retries}次）: {last_error}")
 
-        last_error = None
-        for attempt in range(1, self.max_retries + 1):
-            try:
-                response = requests.get(url, timeout=self.timeout)
-                response.raise_for_status()
-                return response.content
-            except Exception as e:
-                last_error = e
-                if attempt < self.max_retries:
-                    import time
-                    time.sleep(2)
-        raise Exception(f"图生GIF请求失败（已重试{self.max_retries}次）: {last_error}")
-
-    def batch_generate(
-        self,
-        prompt: str,
-        count: int,
-        width: int,
-        height: int,
-        start_seed: int = 42,
-    ) -> list:
+    def text_to_image(self, prompt: str, size: str = "1024x1024", n: int = 1) -> list:
         """
-        批量生成图片
-        返回列表，每个元素为 {"success": bool, "data": bytes or None, "seed": int, "error": str or None}
+        文生图 - POST /images/generations
+        :return: 图片 URL 列表
+        """
+        payload = {
+            "model": IMAGE_MODEL,
+            "prompt": prompt,
+            "n": n,
+            "size": size,
+        }
+        data = self._request("POST", "/images/generations", json=payload)
+        return [item["url"] for item in data.get("data", [])]
+
+    def chat(self, message: str, system_prompt: str = None) -> str:
+        """
+        AI 对话 - POST /chat/completions
+        :return: AI 回复文本
+        """
+        messages = []
+        if system_prompt:
+            messages.append({"role": "system", "content": system_prompt})
+        messages.append({"role": "user", "content": message})
+
+        payload = {
+            "model": CHAT_MODEL,
+            "messages": messages,
+        }
+        data = self._request("POST", "/chat/completions", json=payload)
+        return data["choices"][0]["message"]["content"]
+
+    def list_models(self) -> list:
+        """
+        模型列表 - GET /models
+        :return: 模型信息列表
+        """
+        data = self._request("GET", "/models")
+        return data.get("data", [])
+
+    def download_image(self, url: str, filename: str = None) -> str:
+        """
+        下载生成的图片到本地
+        :return: 本地文件路径
+        """
+        if filename is None:
+            filename = f"agnes_{int(time.time())}.png"
+
+        filepath = OUTPUT_DIR / filename
+
+        for attempt in range(1, self.max_retries + 1):
+            try:
+                response = requests.get(
+                    url,
+                    headers={"User-Agent": self.headers["User-Agent"]},
+                    timeout=self.timeout
+                )
+                response.raise_for_status()
+                with open(filepath, "wb") as f:
+                    f.write(response.content)
+                return str(filepath)
+            except Exception as e:
+                if attempt < self.max_retries:
+                    time.sleep(2)
+                else:
+                    raise Exception(f"图片下载失败（已重试{self.max_retries}次）: {e}")
+
+    def batch_text_to_image(self, prompt: str, size: str = "1024x1024", count: int = 4) -> list:
+        """
+        批量文生图
+        :return: 结果列表，每项为 {"success": bool, "url": str or None, "error": str or None}
         """
         results = []
         for i in range(count):
-            seed = start_seed + i
             try:
-                data = self.text_to_image(prompt, width, height, seed)
-                results.append({"success": True, "data": data, "seed": seed, "error": None})
+                urls = self.text_to_image(prompt, size, n=1)
+                results.append({
+                    "success": True,
+                    "url": urls[0] if urls else None,
+                    "error": None
+                })
             except Exception as e:
-                results.append({"success": False, "data": None, "seed": seed, "error": str(e)})
+                results.append({
+                    "success": False,
+                    "url": None,
+                    "error": str(e)
+                })
         return results
-
-
-def save_base64_to_temp(base64_data: str, suffix: str = ".png") -> str:
-    """
-    将 base64 图片数据保存到临时文件
-    :param base64_data: 可能包含 data URI 前缀的 base64 字符串
-    :param suffix: 文件后缀
-    :return: 临时文件路径
-    """
-    # 去除 data URI 前缀，如 data:image/png;base64,
-    if "," in base64_data:
-        base64_data = base64_data.split(",")[1]
-    data = base64.b64decode(base64_data)
-    fd, path = tempfile.mkstemp(suffix=suffix, prefix="agnes_")
-    with os.fdopen(fd, "wb") as f:
-        f.write(data)
-    return path

@@ -1,4 +1,4 @@
-# CHQ Agnes Studio IDE v1.1.0
+# CHQ Agnes Studio IDE v1.2.0
 
 CHQ Technologies Inc. | (c) 2026 Richard Chen Chenhongqiang. All Rights Reserved.
 
@@ -6,11 +6,11 @@ CHQ Technologies Inc. | (c) 2026 Richard Chen Chenhongqiang. All Rights Reserved
 
 ## 简介
 
-**CHQ Agnes Studio IDE** 是一款基于 **Pollinations.ai** 免费 API 的 AI 图像生成桌面应用。
+**CHQ Agnes Studio IDE** 是一款基于 **Agnes AI API** 的 AI 创意桌面应用。
 
-- 无需 API Key，开箱即用
-- 真正的桌面应用（PyWebView + PyInstaller），不是浏览器
-- 支持文生图、图生图、文生 GIF、图生 GIF、批量生成五大功能
+- 基于 Agnes AI 官方 API (apihub.agnes-ai.com)
+- 真正的桌面应用（PyWebView + PyInstaller）
+- 支持文生图、AI 对话、图生图(Canvas 降级)、批量文生图、模型信息五大功能
 - 深色科技感 UI，中文界面
 
 ---
@@ -21,8 +21,8 @@ CHQ Technologies Inc. | (c) 2026 Richard Chen Chenhongqiang. All Rights Reserved
 CHQ-Agnes-IDE/
 ├── main.py              # PyWebView 桌面应用主入口
 ├── index.html           # 内嵌 UI（单页面应用）
-├── api_client.py        # Pollinations.ai API 封装
-├── config.py            # 配置（版本、版权、默认参数）
+├── api_client.py        # Agnes AI API 封装（images/generations, chat/completions, models）
+├── config.py            # 配置（版本 v1.2.0、版权、API Key、模型配置）
 ├── requirements.txt     # Python 依赖
 ├── build.bat            # PyInstaller 打包脚本
 ├── version_info.txt     # Windows EXE 元数据
@@ -59,29 +59,38 @@ build.bat
 
 | 功能 | 说明 |
 |------|------|
-| **文生图** | 输入提示词，直接生成图片（前端 fetch 调用 Pollinations API） |
-| **图生图** | 上传参考图片，基于图片生成新图（Python 后端代理，上传至临时图床） |
-| **文生 GIF** | 输入提示词，生成动态 GIF（前端 fetch 调用） |
-| **图生 GIF** | 上传参考图片，生成基于该图的 GIF（Python 后端代理） |
-| **批量生成** | 输入提示词和数量，使用不同 seed 批量生成图片 |
+| **文生图** | 输入提示词，调用 Agnes `images/generations` 生成图片 |
+| **AI 对话** | 与 Agnes `chat/completions` 进行多轮对话 |
+| **图生图** | Agnes `/images/edits` 暂不可用，使用 Canvas 滤镜作为降级方案 |
+| **批量文生图** | 批量调用 API 生成多张图片 |
+| **模型信息** | 调用 `GET /models` 查看可用模型列表 |
+
+---
+
+## Agnes API 配置
+
+- **Base URL**: `https://apihub.agnes-ai.com/v1`
+- **文生图模型**: `agnes-image-2.1-flash`
+- **对话模型**: `agnes-2.0-flash`
+- **API Keys**: 已内置 2 个 Key（config.py 中配置）
 
 ---
 
 ## 技术栈
 
 - **PyWebView**: 创建原生桌面窗口，加载本地 HTML
-- **Pollinations.ai**: 免费 AI 图像生成 API（无需 Key，支持 CORS）
-- **requests**: Python HTTP 客户端
+- **Agnes AI API**: 官方图像生成与对话 API
+- **requests**: Python HTTP 客户端，带 3 次重试机制
 - **PyInstaller**: 打包为独立 Windows EXE
 
 ---
 
 ## 注意事项
 
-1. **网络连接**: 本应用需要联网访问 Pollinations.ai API
-2. **图生图/图生GIF**: 需要上传图片到临时图床（0x0.st）以获取公开 URL，供 Pollinations 服务器访问
-3. **生成时间**: 根据网络状况，图片生成可能需要 5-30 秒
-4. **尺寸建议**: GIF 生成建议尺寸不超过 512x512，以保证速度和稳定性
+1. **网络连接**: 本应用需要联网访问 Agnes AI API
+2. **图生图**: 由于 Agnes `/images/edits` 返回 422，当前版本使用 Canvas 滤镜作为降级方案
+3. **生成时间**: 根据网络状况，图片生成可能需要 10-60 秒
+4. **批量生成**: 建议数量不超过 8 张，以免请求时间过长
 
 ---
 
