@@ -1,182 +1,92 @@
-# CHQ Agnes Studio IDE
+# CHQ Agnes Studio IDE v1.1.0
 
-> AI 图像与视频生成桌面应用
-
-**版本**: v1.0.0
-**公司**: CHQ Technologies Inc.
-**版权**: © 2026 Richard Chen Chenhongqiang. All Rights Reserved.
+CHQ Technologies Inc. | (c) 2026 Richard Chen Chenhongqiang. All Rights Reserved.
 
 ---
 
-## 功能介绍
+## 简介
 
-CHQ Agnes Studio IDE 是一款基于 [Gradio](https://gradio.app) 构建的 AI 创作桌面应用，通过 Agnes AI API 提供以下功能：
+**CHQ Agnes Studio IDE** 是一款基于 **Pollinations.ai** 免费 API 的 AI 图像生成桌面应用。
 
-| 功能 | 说明 |
-|------|------|
-| **文生图** (Text to Image) | 输入文字描述，AI 生成对应图片 |
-| **图生图** (Image to Image) | 上传图片并输入提示词，AI 对图片进行编辑变换 |
-| **文生视频** (Text to Video) | 输入文字描述，AI 生成视频 |
-| **图生视频** (Image to Video) | 上传图片，AI 将静态图片转化为动态视频 |
-| **多图关键帧动画** (Keyframe Animation) | 上传多张关键帧图片，AI 自动生成过渡动画视频 |
-
-### 主要特性
-
-- 深色主题 UI，舒适的创作体验
-- API Key 预设切换 + 自定义输入
-- 生成历史记录自动保存
-- 参数记忆（下次打开自动恢复上次参数）
-- API Key 本地加密存储（Base64）
-- 生成结果自动下载到本地 `output/` 目录
-- 支持错误重试（最多 3 次）
-- 视频生成支持异步任务轮询
+- 无需 API Key，开箱即用
+- 真正的桌面应用（PyWebView + PyInstaller），不是浏览器
+- 支持文生图、图生图、文生 GIF、图生 GIF、批量生成五大功能
+- 深色科技感 UI，中文界面
 
 ---
 
-## 系统要求
+## 文件结构
 
-- **Python**: 3.9 或更高版本
-- **操作系统**: Windows 10/11、macOS、Linux
-- **网络**: 需要互联网连接（调用 Agnes AI API）
-
----
-
-## 安装步骤
-
-### 1. 克隆或下载项目
-
-```bash
-cd CHQ-Agnes-IDE
+```
+CHQ-Agnes-IDE/
+├── main.py              # PyWebView 桌面应用主入口
+├── index.html           # 内嵌 UI（单页面应用）
+├── api_client.py        # Pollinations.ai API 封装
+├── config.py            # 配置（版本、版权、默认参数）
+├── requirements.txt     # Python 依赖
+├── build.bat            # PyInstaller 打包脚本
+├── version_info.txt     # Windows EXE 元数据
+└── README.md            # 本文件
 ```
 
-### 2. 安装 Python 依赖
+---
+
+## 快速开始
+
+### 1. 安装依赖
 
 ```bash
 pip install -r requirements.txt
 ```
 
-依赖包括：
-- `gradio>=5.0.0` - Web UI 框架
-- `requests>=2.31.0` - HTTP 请求
-- `Pillow>=10.0.0` - 图像处理
-
-### 3. 运行应用
+### 2. 运行应用
 
 ```bash
-python app.py
+python main.py
 ```
 
-启动后浏览器会自动打开 http://localhost:7860
-
----
-
-## 使用方法
-
-### 启动应用
-
-```bash
-python app.py
-```
-
-控制台会显示欢迎信息，浏览器自动打开 Web 界面。
-
-### 选择 API Key
-
-在界面顶部的 **API Key 设置** 区域：
-- 从下拉菜单选择预设的 API Key
-- 或在自定义输入框中填写以 `sk-` 开头的 API Key
-
-### 使用功能模块
-
-左侧 Tab 切换不同功能：
-
-1. **文生图**: 输入提示词 -> 选择尺寸/风格 -> 点击「生成图片」
-2. **图生图**: 上传图片 -> 输入提示词(可选) -> 调整参数 -> 点击「生成图片」
-3. **文生视频**: 输入视频描述 -> 设置时长/分辨率 -> 点击「生成视频」
-4. **图生视频**: 上传图片 -> 设置运动参数 -> 点击「生成视频」
-5. **多图关键帧动画**: 上传多张图片 -> 设置过渡风格 -> 点击「生成动画」
-6. **历史记录**: 查看/筛选/清空生成历史
-
-### 查看生成结果
-
-- 图片/视频直接在界面中预览
-- 文件自动保存到项目 `output/` 目录
-- 支持从界面下载
-
----
-
-## 打包为 EXE（Windows）
-
-### 一键打包
-
-双击运行 `build.bat`，或在命令行执行：
+### 3. 打包为 EXE（可选）
 
 ```bash
 build.bat
 ```
 
-打包完成后，可执行文件位于 `dist\CHQ-Agnes-Studio-IDE.exe`
-
-### 手动打包
-
-```bash
-pip install pyinstaller
-pyinstaller --onefile --windowed --name "CHQ-Agnes-Studio-IDE" --icon assets/icon.ico app.py
-```
+打包完成后，可执行文件位于 `dist/CHQ-Agnes-Studio-IDE.exe`。
 
 ---
 
-## 项目结构
+## 功能说明
 
-```
-CHQ-Agnes-IDE/
-├── app.py              # 主程序入口（Gradio 界面）
-├── api_client.py       # Agnes AI API 客户端封装
-├── config.py           # 配置管理（API Key、默认参数等）
-├── utils.py            # 工具函数（历史记录、文件管理等）
-├── requirements.txt    # Python 依赖清单
-├── README.md           # 项目说明文档
-├── build.bat           # Windows 一键打包脚本
-├── config.json         # 运行时配置（自动生成）
-├── history.json        # 生成历史记录（自动生成）
-├── output/             # 生成文件输出目录（自动生成）
-└── assets/
-    └── icon.ico        # 应用图标
-```
+| 功能 | 说明 |
+|------|------|
+| **文生图** | 输入提示词，直接生成图片（前端 fetch 调用 Pollinations API） |
+| **图生图** | 上传参考图片，基于图片生成新图（Python 后端代理，上传至临时图床） |
+| **文生 GIF** | 输入提示词，生成动态 GIF（前端 fetch 调用） |
+| **图生 GIF** | 上传参考图片，生成基于该图的 GIF（Python 后端代理） |
+| **批量生成** | 输入提示词和数量，使用不同 seed 批量生成图片 |
 
 ---
 
-## API 信息
+## 技术栈
 
-- **API Base URL**: `https://api.agnes-ai.com/v1`
-- **协议**: OpenAI 兼容格式
-- **认证**: Bearer Token (API Key)
-
-### 接口端点
-
-| 功能 | 方法 | 端点 |
-|------|------|------|
-| 文生图 | POST | `/images/generations` |
-| 图生图 | POST | `/images/edits` |
-| 文生视频 | POST | `/videos/generations` |
-| 图生视频 | POST | `/videos/edits` |
-| 多图动画 | POST | `/videos/generations` |
+- **PyWebView**: 创建原生桌面窗口，加载本地 HTML
+- **Pollinations.ai**: 免费 AI 图像生成 API（无需 Key，支持 CORS）
+- **requests**: Python HTTP 客户端
+- **PyInstaller**: 打包为独立 Windows EXE
 
 ---
 
-## 关于 CHQ Technologies Inc.
+## 注意事项
 
-**CHQ Technologies Inc.** 致力于 AI 创作工具的开发与推广，让每个人都能轻松使用 AI 技术进行图像与视频创作。
-
-- 产品名：CHQ Agnes Studio IDE
-- 版本：v1.0.0
-- 开发者：Richard Chen (Chenhongqiang)
-- 许可：All Rights Reserved
+1. **网络连接**: 本应用需要联网访问 Pollinations.ai API
+2. **图生图/图生GIF**: 需要上传图片到临时图床（0x0.st）以获取公开 URL，供 Pollinations 服务器访问
+3. **生成时间**: 根据网络状况，图片生成可能需要 5-30 秒
+4. **尺寸建议**: GIF 生成建议尺寸不超过 512x512，以保证速度和稳定性
 
 ---
 
-## 许可声明
+## 版权
 
-© 2026 Richard Chen Chenhongqiang. All Rights Reserved.
+Copyright (c) 2026 Richard Chen Chenhongqiang. All Rights Reserved.
 
-本软件仅供学习和研究使用。使用本软件调用第三方 API 时，请遵守对应 API 的服务条款和使用政策。
+CHQ Technologies Inc.

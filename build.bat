@@ -16,30 +16,21 @@ if %errorlevel% neq 0 (
 echo.
 
 echo [2/4] Installing dependencies...
-pip install -r requirements.txt
+pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple --trusted-host pypi.tuna.tsinghua.edu.cn
 if %errorlevel% neq 0 (
-    echo [ERROR] Failed to install dependencies!
-    pause
-    exit /b 1
+    echo [WARN] Some deps may already be installed, continuing...
 )
 echo.
 
 echo [3/4] Installing PyInstaller...
-pip install pyinstaller
+pip install pyinstaller -i https://pypi.tuna.tsinghua.edu.cn/simple --trusted-host pypi.tuna.tsinghua.edu.cn
 if %errorlevel% neq 0 (
-    echo [ERROR] Failed to install PyInstaller!
-    pause
-    exit /b 1
+    echo [WARN] PyInstaller may already be installed, continuing...
 )
 echo.
 
 echo [4/4] Building EXE with CHQ company metadata...
-if exist assets\icon.ico (
-    pyinstaller --onefile --windowed --name "CHQ-Agnes-Studio-IDE" --version-file version_info.txt --icon assets\icon.ico app.py
-) else (
-    echo [WARN] icon.ico not found, building without icon...
-    pyinstaller --onefile --windowed --name "CHQ-Agnes-Studio-IDE" --version-file version_info.txt app.py
-)
+python -m PyInstaller --onefile --windowed --name "CHQ-Agnes-Studio-IDE" --version-file version_info.txt --add-data "index.html;." main.py
 
 if %errorlevel% neq 0 (
     echo [ERROR] Build failed!

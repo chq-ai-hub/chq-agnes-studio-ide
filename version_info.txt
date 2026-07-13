@@ -1,19 +1,30 @@
 # UTF-8
 #
-VSVersionInfo(0.0, [
-  FileVersion('1.0.0.0'),
-  ProductVersion('1.0.0.0'),
-  StringFileInfo([
-    StringTable('080404B0', [
-      StringStruct('CompanyName', 'CHQ Technologies Inc.'),
-      StringStruct('FileDescription', 'CHQ Agnes Studio IDE - AI 创意工作室'),
-      StringStruct('FileVersion', '1.0.0.0'),
-      StringStruct('InternalName', 'CHQ-Agnes-Studio-IDE'),
-      StringStruct('LegalCopyright', '© 2026 Richard Chen Chenhongqiang. All Rights Reserved.'),
-      StringStruct('OriginalFilename', 'CHQ-Agnes-Studio-IDE.exe'),
-      StringStruct('ProductName', 'CHQ Agnes Studio IDE'),
-      StringStruct('ProductVersion', '1.0.0.0'),
-    ])
-  ]),
-  VarFileInfo([VarStruct('Translation', [0x0804, 1200])])
-])
+VSVersionInfo(
+  ffi=FixedFileInfo(
+    filevers=(1, 1, 0, 0),
+    prodvers=(1, 1, 0, 0),
+    mask=0x3f,
+    flags=0x0,
+    OS=0x40004,
+    fileType=0x1,
+    subtype=0x0,
+    date=(0, 0, 0, 0, 0, 0)
+    ),
+  kids=[
+    StringFileInfo(
+      [
+      StringTable(
+        u'040904B0',
+        [StringStruct(u'CompanyName', u'CHQ Technologies Inc.'),
+        StringStruct(u'FileDescription', u'CHQ Agnes Studio IDE - AI Creative Studio'),
+        StringStruct(u'FileVersion', u'1.1.0.0'),
+        StringStruct(u'InternalName', u'CHQ-Agnes-Studio-IDE'),
+        StringStruct(u'LegalCopyright', u'(c) 2026 Richard Chen Chenhongqiang. All Rights Reserved.'),
+        StringStruct(u'OriginalFilename', u'CHQ-Agnes-Studio-IDE.exe'),
+        StringStruct(u'ProductName', u'CHQ Agnes Studio IDE'),
+        StringStruct(u'ProductVersion', u'1.1.0.0')])
+      ]),
+    VarFileInfo([VarStruct(u'Translation', [1033, 1200])])
+  ]
+)

@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHQ Agnes Studio IDE</title>
+    <style>
+        :root {
+            --primary: #3a7bd5;
+            --primary-light: #00d2ff;
+            --bg-dark: #0a0a1a;
+            --bg-panel: rgba(255, 255, 255, 0.04);
+            --border: rgba(255, 255, 255, 0.1);
+            --text: #e0e0e0;
+            --text-secondary: #888;
+            --success: #4caf50;
+            --error: #f44336;
+            --warning: #ff9800;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: linear-gradient(135deg, #0f0c29 0%, #1a1a3e 50%, #24243e 100%);
+            background-attachment: fixed;
+            color: var(--text);
+            font-family: 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-size: 14px;
+        }
+
+        /* 头部 */
+        header {
+            padding: 14px 28px;
+            background: rgba(0, 0, 0, 0.25);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #00d2ff, #3a7bd5, #00d2ff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 3s linear infinite;
+        }
+
+        @keyframes shine { to { background-position: 200% center; } }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        /* 导航 */
+        nav {
+            display: flex;
+            gap: 6px;
+            padding: 12px 28px;
+            background: rgba(0, 0, 0, 0.15);
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            padding: 10px 22px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            color: #aaa;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            user-select: none;
+        }
+
+        .tab-btn:hover {
+            background: rgba(58, 123, 213, 0.15);
+            border-color: rgba(58, 123, 213, 0.4);
+            color: #fff;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, rgba(58, 123, 213, 0.35), rgba(0, 210, 255, 0.25));
+            border-color: var(--primary);
+            color: #fff;
+            box-shadow: 0 0 12px rgba(58, 123, 213, 0.25);
+        }
+
+        /* 主内容 */
+        main {
+            flex: 1;
+            padding: 20px 28px;
+            overflow-y: auto;
+        }
+
+        .panel {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .panel.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .panel-title {
+            font-size: 1.25rem;
+            margin-bottom: 18px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-title .icon {
+            font-size: 1.4rem;
+        }
+
+        /* 布局 */
+        .row { display: flex; gap: 24px; }
+        .col { flex: 1; min-width: 0; }
+        .col-form { flex: 0 0 420px; }
+        .col-result { flex: 1; }
+
+        @media (max-width: 1000px) {
+            .row { flex-direction: column; }
+            .col-form { flex: 1; }
+        }
+
+        /* 卡片面板 */
+        .card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        /* 表单元素 */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.82rem;
+            color: #aaa;
+            font-weight: 500;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 0.9rem;
+            font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(58, 123, 213, 0.15);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        select option {
+            background: #1a1a3e;
+            color: var(--text);
+        }
+
+        .hint {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* 按钮 */
+        .btn {
+            padding: 11px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3a7bd5, #00a8e8);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #00a8e8, #3a7bd5);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(58, 123, 213, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 0.8rem;
+        }
+
+        /* 上传区域 */
+        .upload-zone {
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 36px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--text-secondary);
+        }
+
+        .upload-zone:hover {
+            border-color: var(--primary);
+            background: rgba(58, 123, 213, 0.08);
+            color: var(--text);
+        }
+
+        .upload-zone.has-file {
+            border-color: var(--success);
+            background: rgba(76, 175, 80, 0.08);
+        }
+
+        .upload-zone .upload-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        /* 预览图 */
+        .preview-thumb {
+            max-width: 100%;
+            max-height: 220px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            margin-top: 10px;
+        }
+
+        /* 结果区域 */
+        .result-area {
+            min-height: 280px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-content: flex-start;
+        }
+
+        .result-placeholder {
+            width: 100%;
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .result-img-wrap {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .result-img-wrap img {
+            display: block;
+            max-width: 100%;
+            max-height: 480px;
+            cursor: pointer;
+        }
+
+        .result-img-wrap .img-meta {
+            padding: 8px 12px;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* 批量网格 */
+        .batch-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .batch-item {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+
+        .batch-item:hover {
+            transform: translateY(-2px);
+            border-color: rgba(58, 123, 213, 0.3);
+        }
+
+        .batch-item img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            display: block;
+            cursor: pointer;
+        }
+
+        .batch-item .batch-info {
+            padding: 8px 10px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .batch-item .batch-error {
+            padding: 20px;
+            color: var(--error);
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            margin-top: 14px;
+            padding: 10px 14px;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #aaa;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-bar.success { color: var(--success); }
+        .status-bar.error { color: var(--error); }
+        .status-bar.warning { color: var(--warning); }
+
+        /* 加载动画 */
+        .spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-top-color: var(--primary-light);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* 右键菜单 */
+        .context-menu {
+            position: fixed;
+            background: #1e1e3a;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 0;
+            z-index: 9999;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            display: none;
+            min-width: 160px;
+        }
+
+        .context-menu-item {
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            color: var(--text);
+            transition: background 0.15s;
+        }
+
+        .context-menu-item:hover {
+            background: rgba(58, 123, 213, 0.25);
+        }
+
+        .context-menu-sep {
+            height: 1px;
+            background: var(--border);
+            margin: 4px 0;
+        }
+
+        /* 底部 */
+        footer {
+            padding: 14px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid var(--border);
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* 工具栏 */
+        .toolbar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* 滚动条 */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.25); }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">CHQ Agnes Studio IDE <span style="font-size:0.65rem;opacity:0.6;font-weight:400;">v1.1.0</span></div>
+        <div class="subtitle">Pollinations.ai 驱动 &middot; 无需 API Key &middot; 开箱即用</div>
+    </header>
+
+    <nav>
+        <button class="tab-btn active" data-tab="txt2img">文生图</button>
+        <button class="tab-btn" data-tab="img2img">图生图</button>
+        <button class="tab-btn" data-tab="txt2gif">文生 GIF</button>
+        <button class="tab-btn" data-tab="img2gif">图生 GIF</button>
+        <button class="tab-btn" data-tab="batch">批量生成</button>
+    </nav>
+
+    <main>
+        <!-- ========== 文生图 ========== -->
+        <div id="panel-txt2img" class="panel active">
+            <div class="panel-title"><span class="icon">&#127912;</span> 文生图 (Text to Image)</div>
+            <div class="row">
+                <div class="col col-form">
+                    <div class="card">
+                        <div class="form-group">
+                            <label>提示词 (Prompt)</label>
+                            <textarea id="t2i-prompt" placeholder="描述您想生成的图片，例如：一只可爱的猫咪坐在月光下的窗台上，油画风格"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col form-group">
+                                <label>尺寸</label>
+                                <select id="t2i-size">
+                                    <option value="1024,1024">1024 x 1024</option>
+                                    <option value="512,512">512 x 512</option>
+                                    <option value="768,768">768 x 768</option>
+                                    <option value="1024,1792">1024 x 1792</option>
+                                    <option value="1792,1024">1792 x 1024</option>
+                                    <option value="1280,720">1280 x 720 (HD)</option>
+                                    <option value="1920,1080">1920 x 1080 (FHD)</option>
+                                </select>
+                            </div>
+                            <div class="col form-group">
+                                <label>随机种子 (Seed)</label>
+                                <input type="number" id="t2i-seed" value="42">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" id="t2i-btn" onclick="generateText2Image()">
+                            <span id="t2i-btn-text">生成图片</span>
+                        </button>
+                        <div class="status-bar" id="t2i-status">就绪</div>
+                    </div>
+                </div>
+                <div class="col col-result">
+                    <div class="card">
+                        <label style="display:block;margin-bottom:10px;font-size:0.82rem;color:#aaa;">生成结果</label>
+                        <div class="result-area" id="t2i-result">
+                            <div class="result-placeholder">图片将显示在这里，右键可保存</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== 图生图 ========== -->
+        <div id="panel-img2img" class="panel">
+            <div class="panel-title"><span class="icon">&#128396;</span> 图生图 (Image to Image)</div>
+            <div class="row">
+                <div class="col col-form">
+                    <div class="card">
+                        <div class="form-group">
+                            <label>上传参考图片</label>
+                            <div class="upload-zone" id="i2i-upload" onclick="document.getElementById('i2i-file').click()">
+                                <span class="upload-icon">&#128229;</span>
+                                <div>点击选择图片，或拖拽到此处</div>
+                                <input type="file" id="i2i-file" accept="image/*" style="display:none;" onchange="onImageSelected(this, 'i2i')">
+                            </div>
+                            <div id="i2i-preview"></div>
+                        </div>
+                        <div class="form-group">
+                            <label>提示词 (Prompt)</label>
+                            <textarea id="i2i-prompt" placeholder="描述您期望的修改方向，例如：转换为赛博朋克风格"></textarea>
+                            <div class="hint">留空则自动增强画质</div>
+                        </div>
+                        <div class="row">
+                            <div class="col form-group">
+                                <label>尺寸</label>
+                                <select id="i2i-size">
+                                    <option value="1024,1024">1024 x 1024</option>
+                                    <option value="512,512">512 x 512</option>
+                                    <option value="768,768">768 x 768</option>
+                                    <option value="1024,1792">1024 x 1792</option>
+                                    <option value="1792,1024">1792 x 1024</option>
+                                </select>
+                            </div>
+                            <div class="col form-group">
+                                <label>随机种子 (Seed)</label>
+                                <input type="number" id="i2i-seed" value="42">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" id="i2i-btn" onclick="generateImage2Image()">
+                            <span id="i2i-btn-text">生成图片</span>
+                        </button>
+                        <div class="status-bar" id="i2i-status">请先上传参考图片</div>
+                    </div>
+                </div>
+                <div class="col col-result">
+                    <div class="card">
+                        <label style="display:block;margin-bottom:10px;font-size:0.82rem;color:#aaa;">生成结果</label>
+                        <div class="result-area" id="i2i-result">
+                            <div class="result-placeholder">图片将显示在这里，右键可保存</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== 文生 GIF ========== -->
+        <div id="panel-txt2gif" class="panel">
+            <div class="panel-title"><span class="icon">&#127916;</span> 文生 GIF (Text to GIF)</div>
+            <div class="row">
+                <div class="col col-form">
+                    <div class="card">
+                        <div class="form-group">
+                            <label>提示词 (Prompt)</label>
+                            <textarea id="t2g-prompt" placeholder="描述您想生成的动画，例如：闪烁的霓虹灯招牌，雨夜街道"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col form-group">
+                                <label>尺寸</label>
+                                <select id="t2g-size">
+                                    <option value="512,512">512 x 512</option>
+                                    <option value="256,256">256 x 256</option>
+                                    <option value="768,512">768 x 512</option>
+                                    <option value="512,768">512 x 768</option>
+                                </select>
+                            </div>
+                            <div class="col form-group">
+                                <label>随机种子 (Seed)</label>
+                                <input type="number" id="t2g-seed" value="42">
+                            </div>
+                        </div>
+                        <div class="hint">GIF 生成尺寸建议不超过 512x512，以保证生成速度</div>
+                        <button class="btn btn-primary" id="t2g-btn" onclick="generateText2Gif()" style="margin-top:10px;">
+                            <span id="t2g-btn-text">生成 GIF</span>
+                        </button>
+                        <div class="status-bar" id="t2g-status">就绪</div>
+                    </div>
+                </div>
+                <div class="col col-result">
+                    <div class="card">
+                        <label style="display:block;margin-bottom:10px;font-size:0.82rem;color:#aaa;">生成结果</label>
+                        <div class="result-area" id="t2g-result">
+                            <div class="result-placeholder">GIF 将显示在这里，右键可保存</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== 图生 GIF ========== -->
+        <div id="panel-img2gif" class="panel">
+            <div class="panel-title"><span class="icon">&#127910;</span> 图生 GIF (Image to GIF)</div>
+            <div class="row">
+                <div class="col col-form">
+                    <div class="card">
+                        <div class="form-group">
+                            <label>上传参考图片</label>
+                            <div class="upload-zone" id="i2g-upload" onclick="document.getElementById('i2g-file').click()">
+                                <span class="upload-icon">&#128229;</span>
+                                <div>点击选择图片，或拖拽到此处</div>
+                                <input type="file" id="i2g-file" accept="image/*" style="display:none;" onchange="onImageSelected(this, 'i2g')">
+                            </div>
+                            <div id="i2g-preview"></div>
+                        </div>
+                        <div class="form-group">
+                            <label>提示词 (Prompt)</label>
+                            <textarea id="i2g-prompt" placeholder="描述期望的动画效果，例如：火焰燃烧、水波荡漾"></textarea>
+                            <div class="hint">留空则自动生成循环动画</div>
+                        </div>
+                        <div class="row">
+                            <div class="col form-group">
+                                <label>尺寸</label>
+                                <select id="i2g-size">
+                                    <option value="512,512">512 x 512</option>
+                                    <option value="256,256">256 x 256</option>
+                                    <option value="768,512">768 x 512</option>
+                                    <option value="512,768">512 x 768</option>
+                                </select>
+                            </div>
+                            <div class="col form-group">
+                                <label>随机种子 (Seed)</label>
+                                <input type="number" id="i2g-seed" value="42">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" id="i2g-btn" onclick="generateImage2Gif()">
+                            <span id="i2g-btn-text">生成 GIF</span>
+                        </button>
+                        <div class="status-bar" id="i2g-status">请先上传参考图片</div>
+                    </div>
+                </div>
+                <div class="col col-result">
+                    <div class="card">
+                        <label style="display:block;margin-bottom:10px;font-size:0.82rem;color:#aaa;">生成结果</label>
+                        <div class="result-area" id="i2g-result">
+                            <div class="result-placeholder">GIF 将显示在这里，右键可保存</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== 批量生成 ========== -->
+        <div id="panel-batch" class="panel">
+            <div class="panel-title"><span class="icon">&#128230;</span> 批量生成 (Batch Generate)</div>
+            <div class="row">
+                <div class="col col-form">
+                    <div class="card">
+                        <div class="form-group">
+                            <label>提示词 (Prompt)</label>
+                            <textarea id="batch-prompt" placeholder="描述您想生成的图片，批量生成将使用不同的种子"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col form-group">
+                                <label>生成数量</label>
+                                <input type="number" id="batch-count" value="4" min="1" max="16">
+                            </div>
+                            <div class="col form-group">
+                                <label>起始种子 (Seed)</label>
+                                <input type="number" id="batch-seed" value="42">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>尺寸</label>
+                            <select id="batch-size">
+                                <option value="1024,1024">1024 x 1024</option>
+                                <option value="512,512">512 x 512</option>
+                                <option value="768,768">768 x 768</option>
+                                <option value="1024,1792">1024 x 1792</option>
+                                <option value="1792,1024">1792 x 1024</option>
+                                <option value="1280,720">1280 x 720 (HD)</option>
+                            </select>
+                        </div>
+                        <div class="hint">批量生成将依次调用 API，每张照片使用 seed + 序号作为种子</div>
+                        <button class="btn btn-primary" id="batch-btn" onclick="generateBatch()" style="margin-top:10px;">
+                            <span id="batch-btn-text">开始批量生成</span>
+                        </button>
+                        <div class="status-bar" id="batch-status">就绪</div>
+                    </div>
+                </div>
+                <div class="col col-result">
+                    <div class="card">
+                        <label style="display:block;margin-bottom:10px;font-size:0.82rem;color:#aaa;">生成结果</label>
+                        <div class="batch-grid" id="batch-grid">
+                            <div class="result-placeholder" style="grid-column:1/-1;">批量生成的图片将显示在这里，右键可保存单张</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <b>CHQ Agnes Studio IDE</b> v1.1.0 | CHQ Technologies Inc.<br>
+        &copy; 2026 Richard Chen Chenhongqiang. All Rights Reserved.<br>
+        Powered by Pollinations.ai &middot; 无需 API Key &middot; 免费开源
+    </footer>
+
+    <!-- 右键菜单 -->
+    <div class="context-menu" id="context-menu">
+        <div class="context-menu-item" onclick="ctxSaveImage()">&#128190; 保存图片</div>
+        <div class="context-menu-item" onclick="ctxSaveAs()">&#128193; 另存为...</div>
+        <div class="context-menu-sep"></div>
+        <div class="context-menu-item" onclick="ctxCopyImage()">&#128203; 复制图片</div>
+    </div>
+
+    <script>
+        // ==================== 全局状态 ====================
+        const uploadedImages = {};
+        let ctxTargetImage = null;
+        let ctxBase64Data = null;
+        let ctxFileName = "image.png";
+
+        // ==================== Tab 切换 ====================
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabId = btn.dataset.tab;
+                switchTab(tabId);
+            });
+        });
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('panel-' + tabId).classList.add('active');
+            document.querySelector(`.tab-btn[data-tab="${tabId}"]`).classList.add('active');
+        }
+
+        // ==================== 图片上传 ====================
+        function onImageSelected(input, prefix) {
+            const file = input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                uploadedImages[prefix] = { data: e.target.result, filename: file.name };
+                const preview = document.getElementById(prefix + '-preview');
+                preview.innerHTML = `<img src="${e.target.result}" class="preview-thumb">`;
+                const uploadZone = document.getElementById(prefix + '-upload');
+                uploadZone.classList.add('has-file');
+                uploadZone.innerHTML = `<span class="upload-icon">&#9989;</span><div>已选择: ${file.name}</div>`;
+                setStatus(prefix + '-status', '图片已加载，点击生成按钮开始', false, 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 拖拽上传
+        ['i2i', 'i2g'].forEach(prefix => {
+            const zone = document.getElementById(prefix + '-upload');
+            if (!zone) return;
+            zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('has-file'); });
+            zone.addEventListener('dragleave', e => { e.preventDefault(); zone.classList.remove('has-file'); });
+            zone.addEventListener('drop', e => {
+                e.preventDefault();
+                zone.classList.remove('has-file');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    const input = document.getElementById(prefix + '-file');
+                    const dt = new DataTransfer();
+                    dt.items.add(files[0]);
+                    input.files = dt.files;
+                    onImageSelected(input, prefix);
+                }
+            });
+        });
+
+        // ==================== 工具函数 ====================
+        function setStatus(id, msg, loading = false, type = '') {
+            const el = document.getElementById(id);
+            el.className = 'status-bar' + (type ? ' ' + type : '');
+            el.innerHTML = loading ? `<span class="spinner"></span> ${msg}` : msg;
+        }
+
+        function setButtonLoading(btnId, textId, loading) {
+            const btn = document.getElementById(btnId);
+            const txt = document.getElementById(textId);
+            btn.disabled = loading;
+            txt.textContent = loading ? '生成中...' : txt.dataset.original || txt.textContent;
+        }
+
+        // 保存原始按钮文字
+        ['t2i', 'i2i', 't2g', 'i2g', 'batch'].forEach(p => {
+            const txt = document.getElementById(p + '-btn-text');
+            if (txt) txt.dataset.original = txt.textContent;
+        });
+
+        function createImageElement(src, filename, options = {}) {
+            const wrap = document.createElement('div');
+            wrap.className = 'result-img-wrap';
+
+            const img = document.createElement('img');
+            img.src = src;
+            img.alt = filename;
+
+            const meta = document.createElement('div');
+            meta.className = 'img-meta';
+            meta.innerHTML = `<span>${filename}</span>`;
+
+            const saveBtn = document.createElement('button');
+            saveBtn.className = 'btn btn-secondary btn-sm';
+            saveBtn.textContent = '保存';
+            saveBtn.onclick = (e) => {
+                e.stopPropagation();
+                downloadImage(src, filename);
+            };
+            meta.appendChild(saveBtn);
+
+            wrap.appendChild(img);
+            wrap.appendChild(meta);
+
+            // 右键菜单
+            wrap.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+                showContextMenu(e, src, filename);
+            });
+
+            return wrap;
+        }
+
+        function downloadImage(src, filename) {
+            const a = document.createElement('a');
+            a.href = src;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        // ==================== 右键菜单 ====================
+        const contextMenu = document.getElementById('context-menu');
+
+        function showContextMenu(e, src, filename) {
+            ctxTargetImage = src;
+            ctxFileName = filename;
+            // 提取 base64
+            if (src.startsWith('data:')) {
+                ctxBase64Data = src;
+            } else {
+                ctxBase64Data = null;
+            }
+
+            contextMenu.style.display = 'block';
+            contextMenu.style.left = Math.min(e.clientX, window.innerWidth - 180) + 'px';
+            contextMenu.style.top = Math.min(e.clientY, window.innerHeight - 150) + 'px';
+        }
+
+        document.addEventListener('click', () => {
+            contextMenu.style.display = 'none';
+        });
+
+        function ctxSaveImage() {
+            if (ctxTargetImage) downloadImage(ctxTargetImage, ctxFileName);
+            contextMenu.style.display = 'none';
+        }
+
+        async function ctxSaveAs() {
+            if (!ctxTargetImage) return;
+            contextMenu.style.display = 'none';
+
+            // 尝试使用 Python 对话框
+            if (window.pywebview && window.pywebview.api && ctxBase64Data) {
+                try {
+                    const result = await pywebview.api.save_file_dialog(ctxBase64Data, ctxFileName);
+                    if (result.success) {
+                        alert('已保存到: ' + result.path);
+                    } else if (!result.cancelled) {
+                        alert('保存失败: ' + result.error);
+                    }
+                } catch (e) {
+                    // 回退到直接下载
+                    downloadImage(ctxTargetImage, ctxFileName);
+                }
+            } else {
+                downloadImage(ctxTargetImage, ctxFileName);
+            }
+        }
+
+        async function ctxCopyImage() {
+            if (!ctxTargetImage) return;
+            contextMenu.style.display = 'none';
+            try {
+                const response = await fetch(ctxTargetImage);
+                const blob = await response.blob();
+                await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })]);
+                // 临时提示
+                const el = document.createElement('div');
+                el.textContent = '已复制到剪贴板';
+                el.style.cssText = 'position:fixed;bottom:60px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.8);color:#fff;padding:8px 16px;border-radius:6px;z-index:10000;font-size:0.85rem;';
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 2000);
+            } catch (e) {
+                alert('复制失败: ' + e.message);
+            }
+        }
+
+        // ==================== 文生图 ====================
+        async function generateText2Image() {
+            const prompt = document.getElementById('t2i-prompt').value.trim();
+            if (!prompt) { alert('请输入提示词'); return; }
+
+            const size = document.getElementById('t2i-size').value.split(',');
+            const width = parseInt(size[0]), height = parseInt(size[1]);
+            const seed = parseInt(document.getElementById('t2i-seed').value) || 42;
+
+            setStatus('t2i-status', '正在连接 Pollinations.ai 生成图片...', true);
+            setButtonLoading('t2i-btn', 't2i-btn-text', true);
+
+            const resultDiv = document.getElementById('t2i-result');
+            resultDiv.innerHTML = '<div class="result-placeholder"><span class="spinner"></span> 生成中...</div>';
+
+            try {
+                const encodedPrompt = encodeURIComponent(prompt);
+                const url = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&nologo=true`;
+
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+
+                const blob = await response.blob();
+                const objectUrl = URL.createObjectURL(blob);
+                const filename = `txt2img_seed${seed}.png`;
+
+                resultDiv.innerHTML = '';
+                resultDiv.appendChild(createImageElement(objectUrl, filename));
+                setStatus('t2i-status', `生成完成！seed=${seed} | ${width}x${height}`, false, 'success');
+            } catch (err) {
+                resultDiv.innerHTML = '<div class="result-placeholder">生成失败，请检查网络连接</div>';
+                setStatus('t2i-status', '生成失败: ' + err.message, false, 'error');
+            } finally {
+                setButtonLoading('t2i-btn', 't2i-btn-text', false);
+            }
+        }
+
+        // ==================== 图生图 ====================
+        async function generateImage2Image() {
+            const prompt = document.getElementById('i2i-prompt').value.trim();
+            const imgData = uploadedImages['i2i'];
+            if (!imgData) { alert('请先上传参考图片'); return; }
+
+            const size = document.getElementById('i2i-size').value.split(',');
+            const width = parseInt(size[0]), height = parseInt(size[1]);
+            const seed = parseInt(document.getElementById('i2i-seed').value) || 42;
+
+            setStatus('i2i-status', '正在上传图片并生成...', true);
+            setButtonLoading('i2i-btn', 'i2i-btn-text', true);
+
+            const resultDiv = document.getElementById('i2i-result');
+            resultDiv.innerHTML = '<div class="result-placeholder"><span class="spinner"></span> 生成中...</div>';
+
+            try {
+                if (!window.pywebview || !window.pywebview.api) {
+                    throw new Error('Python API 不可用，请通过主程序启动');
+                }
+                const result = await pywebview.api.image_to_image(
+                    imgData.data, imgData.filename, prompt, width, height, seed
+                );
+                if (result.success) {
+                    const dataUrl = 'data:image/png;base64,' + result.data;
+                    const filename = `img2img_seed${seed}.png`;
+                    resultDiv.innerHTML = '';
+                    resultDiv.appendChild(createImageElement(dataUrl, filename));
+                    setStatus('i2i-status', `生成完成！seed=${seed}`, false, 'success');
+                } else {
+                    throw new Error(result.error);
+                }
+            } catch (err) {
+                resultDiv.innerHTML = '<div class="result-placeholder">生成失败</div>';
+                setStatus('i2i-status', '生成失败: ' + err.message, false, 'error');
+            } finally {
+                setButtonLoading('i2i-btn', 'i2i-btn-text', false);
+            }
+        }
+
+        // ==================== 文生 GIF ====================
+        async function generateText2Gif() {
+            const prompt = document.getElementById('t2g-prompt').value.trim();
+            if (!prompt) { alert('请输入提示词'); return; }
+
+            const size = document.getElementById('t2g-size').value.split(',');
+            const width = parseInt(size[0]), height = parseInt(size[1]);
+            const seed = parseInt(document.getElementById('t2g-seed').value) || 42;
+
+            setStatus('t2g-status', '正在生成 GIF...', true);
+            setButtonLoading('t2g-btn', 't2g-btn-text', true);
+
+            const resultDiv = document.getElementById('t2g-result');
+            resultDiv.innerHTML = '<div class="result-placeholder"><span class="spinner"></span> 生成中...</div>';
+
+            try {
+                const encodedPrompt = encodeURIComponent(prompt);
+                const url = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&nologo=true&format=gif`;
+
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+
+                const blob = await response.blob();
+                const objectUrl = URL.createObjectURL(blob);
+                const filename = `txt2gif_seed${seed}.gif`;
+
+                resultDiv.innerHTML = '';
+                resultDiv.appendChild(createImageElement(objectUrl, filename));
+                setStatus('t2g-status', `GIF 生成完成！seed=${seed}`, false, 'success');
+            } catch (err) {
+                resultDiv.innerHTML = '<div class="result-placeholder">生成失败，请检查网络连接</div>';
+                setStatus('t2g-status', '生成失败: ' + err.message, false, 'error');
+            } finally {
+                setButtonLoading('t2g-btn', 't2g-btn-text', false);
+            }
+        }
+
+        // ==================== 图生 GIF ====================
+        async function generateImage2Gif() {
+            const prompt = document.getElementById('i2g-prompt').value.trim();
+            const imgData = uploadedImages['i2g'];
+            if (!imgData) { alert('请先上传参考图片'); return; }
+
+            const size = document.getElementById('i2g-size').value.split(',');
+            const width = parseInt(size[0]), height = parseInt(size[1]);
+            const seed = parseInt(document.getElementById('i2g-seed').value) || 42;
+
+            setStatus('i2g-status', '正在上传图片并生成 GIF...', true);
+            setButtonLoading('i2g-btn', 'i2g-btn-text', true);
+
+            const resultDiv = document.getElementById('i2g-result');
+            resultDiv.innerHTML = '<div class="result-placeholder"><span class="spinner"></span> 生成中...</div>';
+
+            try {
+                if (!window.pywebview || !window.pywebview.api) {
+                    throw new Error('Python API 不可用，请通过主程序启动');
+                }
+                const result = await pywebview.api.image_to_gif(
+                    imgData.data, imgData.filename, prompt, width, height, seed
+                );
+                if (result.success) {
+                    const dataUrl = 'data:image/gif;base64,' + result.data;
+                    const filename = `img2gif_seed${seed}.gif`;
+                    resultDiv.innerHTML = '';
+                    resultDiv.appendChild(createImageElement(dataUrl, filename));
+                    setStatus('i2g-status', `GIF 生成完成！seed=${seed}`, false, 'success');
+                } else {
+                    throw new Error(result.error);
+                }
+            } catch (err) {
+                resultDiv.innerHTML = '<div class="result-placeholder">生成失败</div>';
+                setStatus('i2g-status', '生成失败: ' + err.message, false, 'error');
+            } finally {
+                setButtonLoading('i2g-btn', 'i2g-btn-text', false);
+            }
+        }
+
+        // ==================== 批量生成 ====================
+        async function generateBatch() {
+            const prompt = document.getElementById('batch-prompt').value.trim();
+            if (!prompt) { alert('请输入提示词'); return; }
+
+            const count = parseInt(document.getElementById('batch-count').value) || 4;
+            if (count < 1 || count > 16) { alert('生成数量须在 1-16 之间'); return; }
+
+            const size = document.getElementById('batch-size').value.split(',');
+            const width = parseInt(size[0]), height = parseInt(size[1]);
+            const startSeed = parseInt(document.getElementById('batch-seed').value) || 42;
+
+            setStatus('batch-status', `正在批量生成 ${count} 张图片...`, true);
+            setButtonLoading('batch-btn', 'batch-btn-text', true);
+
+            const grid = document.getElementById('batch-grid');
+            grid.innerHTML = '';
+            for (let i = 0; i < count; i++) {
+                const placeholder = document.createElement('div');
+                placeholder.className = 'batch-item';
+                placeholder.innerHTML = '<div class="batch-error"><span class="spinner"></span><br>生成中 #' + (i + 1) + '</div>';
+                grid.appendChild(placeholder);
+            }
+
+            try {
+                if (!window.pywebview || !window.pywebview.api) {
+                    throw new Error('Python API 不可用，请通过主程序启动');
+                }
+                const result = await pywebview.api.batch_generate(prompt, count, width, height, startSeed);
+                grid.innerHTML = '';
+
+                if (result.success) {
+                    let successCount = 0;
+                    result.results.forEach((r, idx) => {
+                        if (r.success && r.data) {
+                            successCount++;
+                            const dataUrl = 'data:image/png;base64,' + r.data;
+                            const filename = `batch_seed${r.seed}.png`;
+                            const div = document.createElement('div');
+                            div.className = 'batch-item';
+                            div.innerHTML = `
+                                <img src="${dataUrl}" alt="${filename}">
+                                <div class="batch-info">
+                                    <span>#${idx + 1} seed=${r.seed}</span>
+                                    <button class="btn btn-secondary btn-sm" onclick="downloadImage('${dataUrl}', '${filename}')">保存</button>
+                                </div>
+                            `;
+                            const img = div.querySelector('img');
+                            img.addEventListener('contextmenu', (e) => {
+                                e.preventDefault();
+                                showContextMenu(e, dataUrl, filename);
+                            });
+                            grid.appendChild(div);
+                        } else {
+                            const div = document.createElement('div');
+                            div.className = 'batch-item';
+                            div.innerHTML = `<div class="batch-error">#${idx + 1} 失败<br>${(r.error || '').substring(0, 60)}</div>`;
+                            grid.appendChild(div);
+                        }
+                    });
+                    setStatus('batch-status', `批量生成完成！成功 ${successCount}/${count} 张`, false, successCount === count ? 'success' : 'warning');
+                } else {
+                    throw new Error(result.error);
+                }
+            } catch (err) {
+                grid.innerHTML = '<div class="result-placeholder" style="grid-column:1/-1;">生成失败: ' + err.message + '</div>';
+                setStatus('batch-status', '生成失败: ' + err.message, false, 'error');
+            } finally {
+                setButtonLoading('batch-btn', 'batch-btn-text', false);
+            }
+        }
+
+        // ==================== 初始化 ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('CHQ Agnes Studio IDE v1.1.0 loaded');
+        });
+    </script>
+</body>
+</html>
