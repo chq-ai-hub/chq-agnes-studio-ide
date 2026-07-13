@@ -1,0 +1,19 @@
+# UTF-8
+#
+VSVersionInfo(0.0, [
+  FileVersion('1.0.0.0'),
+  ProductVersion('1.0.0.0'),
+  StringFileInfo([
+    StringTable('080404B0', [
+      StringStruct('CompanyName', 'CHQ Technologies Inc.'),
+      StringStruct('FileDescription', 'CHQ Agnes Studio IDE - AI 创意工作室'),
+      StringStruct('FileVersion', '1.0.0.0'),
+      StringStruct('InternalName', 'CHQ-Agnes-Studio-IDE'),
+      StringStruct('LegalCopyright', '© 2026 Richard Chen Chenhongqiang. All Rights Reserved.'),
+      StringStruct('OriginalFilename', 'CHQ-Agnes-Studio-IDE.exe'),
+      StringStruct('ProductName', 'CHQ Agnes Studio IDE'),
+      StringStruct('ProductVersion', '1.0.0.0'),
+    ])
+  ]),
+  VarFileInfo([VarStruct('Translation', [0x0804, 1200])])
+])
