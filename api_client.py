@@ -10,7 +10,7 @@ CHQ Agnes Studio IDE - Agnes AI API 客户端模块 v2.0.0
   - AI 故事编剧 (chat/completions + 结构化输出)
   - 文件下载
 支持 3 次重试、指数退避、User-Agent 头、异步轮询
-Copyright (c) 2026 Richard Chen Chenhongqiang. All Rights Reserved.
+Copyright (c) 2026 Richard Chen. All Rights Reserved.
 """
 
 import os
