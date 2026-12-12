@@ -3,7 +3,7 @@
 CHQ Agnes Studio IDE v2.0.0 - 桌面应用入口
 使用 Edge/Chrome --app 模式创建桌面窗口 + 本地 HTTP 服务器
 HTTP 服务器同时托管 index.html 和 API 代理（避免 CORS 问题）
-Copyright (c) 2026 Richard Chen Chenhongqiang. All Rights Reserved.
+Copyright (c) 2026 Richard Chen. All Rights Reserved.
 """
 
 import os
