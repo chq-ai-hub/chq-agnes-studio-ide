@@ -1,5 +1,5 @@
 ; CHQ Agnes Studio IDE Installer
-; CHQ Technologies Inc. (c) 2026 Richard Chen Chenhongqiang
+; CHQ Technologies Inc. (c) 2026 Richard Chen
 
 Name "CHQ Agnes Studio IDE"
 OutFile "CHQ-Agnes-Studio-IDE-Setup.exe"
