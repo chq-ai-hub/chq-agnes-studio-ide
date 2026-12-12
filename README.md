@@ -1,6 +1,6 @@
 # CHQ Agnes Studio IDE v2.0.0
 
-CHQ Technologies Inc. | (c) 2026 Richard Chen Chenhongqiang. All Rights Reserved.
+CHQ Technologies Inc. | (c) 2026 Richard Chen. All Rights Reserved.
 
 ---
 
@@ -227,6 +227,6 @@ makensis installer.nsi
 
 ## 版权
 
-Copyright (c) 2026 Richard Chen Chenhongqiang. All Rights Reserved.
+Copyright (c) 2026 Richard Chen. All Rights Reserved.
 
 CHQ Technologies Inc.
