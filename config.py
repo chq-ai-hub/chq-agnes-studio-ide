@@ -2,7 +2,7 @@
 """
 CHQ Agnes Studio IDE - 配置管理模块 v2.0.0
 管理版本、版权、API 配置、模型、视频参数等信息
-Copyright (c) 2026 Richard Chen Chenhongqiang. All Rights Reserved.
+Copyright (c) 2026 Richard Chen. All Rights Reserved.
 """
 
 import os
@@ -15,7 +15,7 @@ APP_NAME = "CHQ Agnes Studio IDE"
 APP_VERSION = "v2.0.0"
 APP_VERSION_NUM = "2.0.0"
 COMPANY_NAME = "CHQ Technologies Inc."
-COPYRIGHT = "(c) 2026 Richard Chen Chenhongqiang. All Rights Reserved."
+COPYRIGHT = "(c) 2026 Richard Chen. All Rights Reserved."
 
 # ============================================================
 # Agnes AI API 配置
@@ -24,8 +24,8 @@ API_BASE = "https://apihub.agnes-ai.com/v1"
 VIDEO_POLL_BASE = "https://apihub.agnes-ai.com/agnesapi"
 
 API_KEYS = [
-    {"name": "Agnes AI-chenhongqiang", "key": "sk-JT0XkzYm5gRzUU9MfAQSS02Qfn9XHXNgPHrMFGvJVZ7wxRmQ"},
-    {"name": "Agnes AI-hongqiang.chen", "key": "sk-ZTwz7c1uwUleQJLezJc6ruxjJURBf0r7Tz3LOlP7ezI2XyFy"},
+    {"name": "Agnes AI-CHQ-1", "key": "sk-placeholder-1"},
+    {"name": "Agnes AI-CHQ-2", "key": "sk-placeholder-2"},
 ]
 
 DEFAULT_API_KEY = API_KEYS[0]["key"]
