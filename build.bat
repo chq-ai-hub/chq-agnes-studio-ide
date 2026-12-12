@@ -2,7 +2,7 @@
 chcp 65001 >nul 2>&1
 echo ============================================================
 echo  CHQ Agnes Studio IDE v2.0.0 - Build Script
-echo  CHQ Technologies Inc. (c) 2026 Richard Chen Chenhongqiang
+echo  CHQ Technologies Inc. (c) 2026 Richard Chen
 echo ============================================================
 echo.
 
@@ -97,6 +97,6 @@ echo  Output:
 echo    EXE:       dist\CHQ-Agnes-Studio-IDE.exe
 echo    Installer: CHQ-Agnes-Studio-IDE-Setup.exe (if NSIS available)
 echo  Company: CHQ Technologies Inc.
-echo  Copyright: (c) 2026 Richard Chen Chenhongqiang
+echo  Copyright: (c) 2026 Richard Chen
 echo ============================================================
 pause
