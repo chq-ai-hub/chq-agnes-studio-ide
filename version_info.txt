@@ -20,7 +20,7 @@ VSVersionInfo(
         StringStruct(u'FileDescription', u'CHQ Agnes Studio IDE - AI Creative Studio'),
         StringStruct(u'FileVersion', u'2.0.0.0'),
         StringStruct(u'InternalName', u'CHQ-Agnes-Studio-IDE'),
-        StringStruct(u'LegalCopyright', u'(c) 2026 Richard Chen Chenhongqiang. All Rights Reserved.'),
+        StringStruct(u'LegalCopyright', u'(c) 2026 Richard Chen. All Rights Reserved.'),
         StringStruct(u'OriginalFilename', u'CHQ-Agnes-Studio-IDE.exe'),
         StringStruct(u'ProductName', u'CHQ Agnes Studio IDE'),
         StringStruct(u'ProductVersion', u'2.0.0.0')])
